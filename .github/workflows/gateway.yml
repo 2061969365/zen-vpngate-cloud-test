@@ -137,7 +137,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          reason="$(cat run/rotate.flag 2>/dev/null || echo '退出但没留原因（被硬超时或异常杀掉）')"
+          reason="$(sed -E 's#https?://[^ ]+#<redacted>#g; s#([0-9]{1,3}\.){3}[0-9]{1,3}#<redacted>#g' run/rotate.flag 2>/dev/null || echo '退出但没留原因（被硬超时或异常杀掉）')"
           {
             echo "### ci"
             echo ""
@@ -152,8 +152,6 @@ jobs:
             exit 0
           fi
 
-          # 服务一次都没真正跑起来（例如 setup 阶段就挂了）时不要再 dispatch：
-          # 否则每个失败的 run 都会拉起下一个 run，变成无限失败循环、白烧 Actions。
           if [ ! -f run/serve-ok ]; then
             echo "::error::本次 run 从未成功提供服务，停止自动交班（不再拉起下一个 run）"
             exit 0
